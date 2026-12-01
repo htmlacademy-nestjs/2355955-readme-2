@@ -1,7 +1,9 @@
 import { Entity } from '@project/core-repository';
 import { PostStatus, PostType, VideoPost } from '@project/types';
+import { CommentEntity } from '../post-comment/comment.entity';
+import { LikeEntity } from '../post-like/like.entity';
 
-export class VideoPostEntity implements VideoPost, Entity<string> {
+export class VideoPostEntity implements VideoPost, Entity<string, VideoPost> {
   public id?: string;
   public userId: string;
   public type: PostType.Video = PostType.Video;
@@ -12,6 +14,8 @@ export class VideoPostEntity implements VideoPost, Entity<string> {
   public isRepost: boolean;
   public originalPostId?: string;
   public originalPostUserId?: string;
+  public likes?: LikeEntity[];
+  public comments?: CommentEntity[];
   public title: string;
   public videoUrl: string;
 
@@ -25,11 +29,15 @@ export class VideoPostEntity implements VideoPost, Entity<string> {
     this.isRepost = post.isRepost ?? false;
     this.originalPostId = post.originalPostId;
     this.originalPostUserId = post.originalPostUserId;
+    this.likes = (post.likes ?? []).map((like) => LikeEntity.fromObject(like));
+    this.comments = (post.comments ?? []).map((comment) =>
+      CommentEntity.fromObject(comment),
+    );
     this.title = post.title;
     this.videoUrl = post.videoUrl;
   }
 
-  public toPOJO() {
+  public toPOJO(): VideoPost {
     return {
       id: this.id,
       userId: this.userId,
@@ -41,8 +49,13 @@ export class VideoPostEntity implements VideoPost, Entity<string> {
       isRepost: this.isRepost,
       originalPostId: this.originalPostId,
       originalPostUserId: this.originalPostUserId,
+      likes: this.likes?.map((like) => like.toPOJO()),
+      comments: this.comments?.map((comment) => comment.toPOJO()),
       title: this.title,
       videoUrl: this.videoUrl,
     };
+  }
+  static fromObject(object: VideoPost): VideoPostEntity {
+    return new VideoPostEntity(object);
   }
 }

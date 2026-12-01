@@ -1,7 +1,9 @@
 import { Entity } from '@project/core-repository';
 import { PostStatus, PostType, QuotePost } from '@project/types';
+import { CommentEntity } from '../post-comment/comment.entity';
+import { LikeEntity } from '../post-like/like.entity';
 
-export class QuotePostEntity implements QuotePost, Entity<string> {
+export class QuotePostEntity implements QuotePost, Entity<string, QuotePost> {
   public id?: string;
   public userId: string;
   public type: PostType.Quote = PostType.Quote;
@@ -12,6 +14,8 @@ export class QuotePostEntity implements QuotePost, Entity<string> {
   public isRepost: boolean;
   public originalPostId?: string;
   public originalPostUserId?: string;
+  public likes?: LikeEntity[];
+  public comments?: CommentEntity[];
   public quote: string;
   public author: string;
 
@@ -25,11 +29,15 @@ export class QuotePostEntity implements QuotePost, Entity<string> {
     this.isRepost = post.isRepost ?? false;
     this.originalPostId = post.originalPostId;
     this.originalPostUserId = post.originalPostUserId;
+    this.likes = (post.likes ?? []).map((like) => LikeEntity.fromObject(like));
+    this.comments = (post.comments ?? []).map((comment) =>
+      CommentEntity.fromObject(comment),
+    );
     this.quote = post.quote;
     this.author = post.author;
   }
 
-  public toPOJO() {
+  public toPOJO(): QuotePost {
     return {
       id: this.id,
       userId: this.userId,
@@ -41,8 +49,14 @@ export class QuotePostEntity implements QuotePost, Entity<string> {
       isRepost: this.isRepost,
       originalPostId: this.originalPostId,
       originalPostUserId: this.originalPostUserId,
+      likes: this.likes?.map((like) => like.toPOJO()),
+      comments: this.comments?.map((comment) => comment.toPOJO()),
       quote: this.quote,
       author: this.author,
     };
+  }
+
+  static fromObject(object: QuotePost): QuotePostEntity {
+    return new QuotePostEntity(object);
   }
 }
