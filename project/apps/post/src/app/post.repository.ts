@@ -88,14 +88,22 @@ export class PostRepository extends BasePostgresRepository<PostEntity, Post> {
     return this.createEntityFromDocument(mapPrismaDocumentToPost(record));
   }
 
-  public async findAll(): Promise<PostEntity[]> {
-    const documents = await this.prismaClient.post.findMany({
+  public async findRepostByUser(
+    userId: string,
+    originalPostId: string,
+  ): Promise<PostEntity | null> {
+    const document = await this.prismaClient.post.findFirst({
+      where: {
+        userId,
+        originalPostId,
+      },
       include: postRelations,
     });
-    return documents
-      .map((document) =>
-        this.createEntityFromDocument(mapPrismaDocumentToPost(document)),
-      )
-      .filter((entity): entity is PostEntity => entity !== null);
+
+    if (!document) {
+      return null;
+    }
+
+    return this.createEntityFromDocument(mapPrismaDocumentToPost(document));
   }
 }

@@ -98,6 +98,11 @@ GET http://localhost:3000/api/posts/search?title=NestJS HTTP/1.1
 
 ###
 
+# Get own drafts (stub author)
+GET http://localhost:3000/api/posts/drafts HTTP/1.1
+
+###
+
 # Unsubscribe from stub reposter
 DELETE http://localhost:3000/api/users/00000000-0000-0000-0000-000000000002/subscribe HTTP/1.1
 

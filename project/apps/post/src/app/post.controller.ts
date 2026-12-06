@@ -79,6 +79,21 @@ export class PostController {
 
   @ApiResponse({
     status: HttpStatus.OK,
+    description: 'Personal list of draft posts',
+    type: PostWithPaginationRdo,
+  })
+  @Get('drafts')
+  public async drafts(@Query() query: PostQueryDto) {
+    const result = await this.postService.getDrafts(query);
+
+    return fillDto(PostWithPaginationRdo, {
+      ...result,
+      entities: result.entities.map((post) => this.postService.toRdo(post)),
+    });
+  }
+
+  @ApiResponse({
+    status: HttpStatus.OK,
     description: 'Post found',
     type: VideoPostRdo,
   })

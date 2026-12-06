@@ -84,6 +84,17 @@ export class PostService {
     );
   }
 
+  public async getDrafts(
+    query: PostQueryDto,
+    // Пока заглушка; позже id из JWT после сборки с user-сервисом
+    userId: string = STUB_USER_ID,
+  ): Promise<PaginationResult<PostEntity>> {
+    return this.getPaginatedPosts(
+      this.createListQuery(query, [userId], PostStatus.Draft),
+      query,
+    );
+  }
+
   public async search(query: PostSearchQueryDto): Promise<PostEntity[]> {
     const { entities } = await this.postRepository.find({
       where: {
@@ -122,7 +133,10 @@ export class PostService {
       throw new BadRequestException(CANNOT_REPOST_OWN_POST);
     }
 
-    const existingRepost = await this.findRepostByUser(userId, postId);
+    const existingRepost = await this.postRepository.findRepostByUser(
+      userId,
+      postId,
+    );
 
     if (existingRepost) {
       throw new ConflictException(POST_ALREADY_REPOSTED);
@@ -169,10 +183,11 @@ export class PostService {
   private createListQuery(
     query: PostQueryDto,
     userIds?: string[],
+    status: PostStatus = PostStatus.Published,
   ): PostListQuery {
     return {
       where: {
-        status: PostStatus.Published,
+        status,
         ...(userIds
           ? { userId: { in: userIds } }
           : query.userId
@@ -198,20 +213,6 @@ export class PostService {
       default:
         return { publishedAt: sortDirection };
     }
-  }
-
-  private async findRepostByUser(
-    userId: string,
-    originalPostId: string,
-  ): Promise<PostEntity | null> {
-    const posts = await this.postRepository.findAll();
-
-    return (
-      posts.find(
-        (post) =>
-          post.userId === userId && post.originalPostId === originalPostId,
-      ) ?? null
-    );
   }
 
   private createEntity(dto: CreatePostDto): PostEntity {
