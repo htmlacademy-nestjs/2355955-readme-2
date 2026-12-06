@@ -124,3 +124,13 @@ POST http://localhost:3000/api/posts/00000000-0000-0000-0000-000000000001/repost
 DELETE http://localhost:3000/api/posts/b21e9992-d34b-4f88-95e4-af01102a57d3 HTTP/1.1
 
 ###
+
+# Get comments of a published post (defaults: limit=50, page=1)
+GET http://localhost:3000/api/posts/f8c773df-15fe-43db-ba9f-c67a73788353/comments HTTP/1.1
+
+###
+
+# Get the next 50 comments
+GET http://localhost:3000/api/posts/f8c773df-15fe-43db-ba9f-c67a73788353/comments?page=2 HTTP/1.1
+
+###
