@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, MaxLength, MinLength } from 'class-validator';
+import { PostType } from '@project/types';
 import {
   POST_ANNOUNCEMENT_MAX_LENGTH,
   POST_ANNOUNCEMENT_MIN_LENGTH,
@@ -11,6 +12,13 @@ import {
 import { CreatePostBaseDto } from './create-post-base.dto';
 
 export class CreateTextPostDto extends CreatePostBaseDto {
+  @ApiProperty({
+    description: 'Post type',
+    enum: [PostType.Text],
+    example: PostType.Text,
+  })
+  public type!: PostType.Text;
+
   @ApiProperty({
     description: 'Post title',
     example: 'Useful tips for NestJS beginners',

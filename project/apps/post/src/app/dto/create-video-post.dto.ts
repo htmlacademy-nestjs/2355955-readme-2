@@ -6,6 +6,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { PostType } from '@project/types';
 import {
   POST_TITLE_MAX_LENGTH,
   POST_TITLE_MIN_LENGTH,
@@ -14,6 +15,13 @@ import {
 import { CreatePostBaseDto } from './create-post-base.dto';
 
 export class CreateVideoPostDto extends CreatePostBaseDto {
+  @ApiProperty({
+    description: 'Post type',
+    enum: [PostType.Video],
+    example: PostType.Video,
+  })
+  public type!: PostType.Video;
+
   @ApiProperty({
     description: 'Post title',
     example: 'How to build NestJS REST API',

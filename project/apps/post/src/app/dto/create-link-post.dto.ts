@@ -1,9 +1,17 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
+import { PostType } from '@project/types';
 import { POST_LINK_DESCRIPTION_MAX_LENGTH } from '../post.constant';
 import { CreatePostBaseDto } from './create-post-base.dto';
 
 export class CreateLinkPostDto extends CreatePostBaseDto {
+  @ApiProperty({
+    description: 'Post type',
+    enum: [PostType.Link],
+    example: PostType.Link,
+  })
+  public type!: PostType.Link;
+
   @ApiProperty({
     description: 'Link URL',
     example: 'https://nestjs.com',

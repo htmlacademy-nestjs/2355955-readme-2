@@ -15,7 +15,7 @@ import { fillDto } from '@project/helpers';
 import { MongoIdValidationPipe } from '@project/core-pipes';
 import { LoginUserDto } from './dto/login-user.dto';
 import { LoggedUserRdo } from './rdo/logged-user.rdo';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
@@ -72,6 +72,7 @@ export class AuthenticationController {
     return fillDto(LoggedUserRdo, { ...user.toPOJO(), ...tokens });
   }
 
+  @ApiBearerAuth('access-token')
   @ApiResponse({
     type: LoggedUserRdo,
     status: HttpStatus.OK,
@@ -96,10 +97,15 @@ export class AuthenticationController {
     return fillDto(LoggedUserRdo, { ...existUser.toPOJO(), ...tokens });
   }
 
+  @ApiBearerAuth('access-token')
   @ApiResponse({
     type: UserRdo,
     status: HttpStatus.OK,
     description: 'User found',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Access token is invalid.',
   })
   @UseGuards(JwtAuthGuard)
   @Get(':id')

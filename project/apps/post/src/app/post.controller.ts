@@ -10,7 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiExtraModels, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { fillDto } from '@project/helpers';
 import { UuidValidationPipe } from '@project/core-pipes';
 import { PostService } from './post.service';
@@ -19,17 +19,28 @@ import { PostQueryDto } from './dto/post-query.dto';
 import { PostSearchQueryDto } from './dto/post-search-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostWithPaginationRdo } from './rdo/post-with-pagination-rdo';
-import { VideoPostRdo } from './rdo/video-post.rdo';
+import {
+  POST_SWAGGER_EXTRA_MODELS,
+  postCreateBodySchema,
+  postRdoArraySchema,
+  postRdoSchema,
+} from './post-swagger';
 
 @ApiTags('posts')
+@ApiExtraModels(...POST_SWAGGER_EXTRA_MODELS)
 @Controller('posts')
 export class PostController {
   constructor(private readonly postService: PostService) {}
 
+  @ApiBody({
+    description:
+      'Post payload. Required fields depend on type: video, text, quote, photo or link.',
+    schema: postCreateBodySchema,
+  })
   @ApiResponse({
     status: HttpStatus.CREATED,
     description: 'The new post has been successfully created.',
-    type: VideoPostRdo,
+    schema: postRdoSchema,
   })
   @Post()
   public async create(@Body() dto: CreatePostDto) {
@@ -70,7 +81,7 @@ export class PostController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Published posts whose titles match the search query',
-    type: [VideoPostRdo],
+    schema: postRdoArraySchema,
   })
   @Get('search')
   public async search(@Query() query: PostSearchQueryDto) {
@@ -96,7 +107,7 @@ export class PostController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Post found',
-    type: VideoPostRdo,
+    schema: postRdoSchema,
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -111,7 +122,7 @@ export class PostController {
   @ApiResponse({
     status: HttpStatus.CREATED,
     description: 'Post has been successfully reposted.',
-    type: VideoPostRdo,
+    schema: postRdoSchema,
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -134,7 +145,7 @@ export class PostController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Post has been successfully updated.',
-    type: VideoPostRdo,
+    schema: postRdoSchema,
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,

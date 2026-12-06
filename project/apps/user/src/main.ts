@@ -13,6 +13,15 @@ async function bootstrap() {
     .setTitle('The «User» service')
     .setDescription('Users service API')
     .setVersion('1.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Access token from login or refresh',
+      },
+      'access-token',
+    )
     .build();
 
   const globalPrefix = 'api';

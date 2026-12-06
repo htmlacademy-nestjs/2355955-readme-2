@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, MaxLength, MinLength } from 'class-validator';
+import { PostType } from '@project/types';
 import {
   POST_QUOTE_AUTHOR_MAX_LENGTH,
   POST_QUOTE_AUTHOR_MIN_LENGTH,
@@ -9,6 +10,13 @@ import {
 import { CreatePostBaseDto } from './create-post-base.dto';
 
 export class CreateQuotePostDto extends CreatePostBaseDto {
+  @ApiProperty({
+    description: 'Post type',
+    enum: [PostType.Quote],
+    example: PostType.Quote,
+  })
+  public type!: PostType.Quote;
+
   @ApiProperty({
     description: 'Quote text',
     example: 'The only way to do great work is to love what you do every day.',
