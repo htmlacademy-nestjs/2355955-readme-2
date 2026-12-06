@@ -1,3 +1,6 @@
+export type { PaginationResult } from './lib/pagination.interface';
+export { SortDirection } from './lib/sort-direction.interface';
+export { PostSortBy } from './lib/post-sort-by.enum';
 export type { User } from './lib/user.interface';
 export type { Comment } from './lib/comment.interface';
 export type { Like } from './lib/like.interface';

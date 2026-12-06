@@ -8,11 +8,15 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { fillDto } from '@project/helpers';
 import { PostService } from './post.service';
 import { CreatePostDto } from './dto/create-post.dto';
+import { PostQueryDto } from './dto/post-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { PostWithPaginationRdo } from './rdo/post-with-pagination-rdo';
 import { VideoPostRdo } from './rdo/video-post.rdo';
 
 @ApiTags('posts')
@@ -34,12 +38,16 @@ export class PostController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Posts list',
-    type: [VideoPostRdo],
+    type: PostWithPaginationRdo,
   })
   @Get()
-  public async index() {
-    const posts = await this.postService.getPosts();
-    return posts.map((post) => this.postService.toRdo(post));
+  public async index(@Query() query: PostQueryDto) {
+    const result = await this.postService.getPosts(query);
+
+    return fillDto(PostWithPaginationRdo, {
+      ...result,
+      entities: result.entities.map((post) => this.postService.toRdo(post)),
+    });
   }
 
   @ApiResponse({

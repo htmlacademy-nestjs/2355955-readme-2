@@ -4,11 +4,20 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { fillDto } from '@project/helpers';
-import { PostStatus, PostType } from '@project/types';
+import {
+  PaginationResult,
+  PostSortBy,
+  PostStatus,
+  PostType,
+  SortDirection,
+} from '@project/types';
 import { PostRepository } from './post.repository';
 import { CreatePostDto } from './dto/create-post.dto';
+import { PostQueryDto } from './dto/post-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { PostListQuery } from './post.filter';
 import { PostEntity } from './entity/post-entity.type';
 import { VideoPostEntity } from './entity/video-post.entity';
 import { TextPostEntity } from './entity/text-post.entity';
@@ -48,8 +57,20 @@ export class PostService {
     return post;
   }
 
-  public async getPosts(): Promise<PostEntity[]> {
-    return this.postRepository.findAll();
+  public async getPosts(
+    query: PostQueryDto,
+  ): Promise<PaginationResult<PostEntity>> {
+    const listQuery = this.createListQuery(query);
+    const { entities, totalItems } = await this.postRepository.find(listQuery);
+
+    return {
+      entities,
+      totalItems,
+      currentPage: query.page,
+      itemsPerPage: query.limit,
+      totalPages:
+        totalItems > 0 ? Math.ceil(totalItems / query.limit) : 0,
+    };
   }
 
   public async updatePost(id: string, dto: UpdatePostDto): Promise<PostEntity> {
@@ -99,6 +120,32 @@ export class PostService {
         return fillDto(LinkPostRdo, pojo);
       default:
         throw new BadRequestException('Unknown post type');
+    }
+  }
+
+  private createListQuery(query: PostQueryDto): PostListQuery {
+    return {
+      where: {
+        status: PostStatus.Published,
+      },
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
+      orderBy: this.getOrderBy(query.sortBy, query.sortDirection),
+    };
+  }
+
+  private getOrderBy(
+    sortBy: PostSortBy,
+    sortDirection: SortDirection,
+  ): Prisma.PostOrderByWithRelationInput {
+    switch (sortBy) {
+      case PostSortBy.Likes:
+        return { likes: { _count: sortDirection } };
+      case PostSortBy.Comments:
+        return { comments: { _count: sortDirection } };
+      case PostSortBy.PublishedAt:
+      default:
+        return { publishedAt: sortDirection };
     }
   }
 

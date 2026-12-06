@@ -63,8 +63,13 @@ Content-Type: application/json
 
 ###
 
-# Get all posts
+# Get published posts (defaults: limit=25, page=1, sortBy=publishedAt, sortDirection=desc)
 GET http://localhost:3000/api/posts HTTP/1.1
+
+###
+
+# Get published posts, page 2, sort by likes
+GET http://localhost:3000/api/posts?limit=25&page=2&sortBy=likes&sortDirection=desc HTTP/1.1
 
 ###
 

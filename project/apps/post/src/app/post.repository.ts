@@ -5,8 +5,7 @@ import { PrismaClientService } from '@project/post-models';
 import { PostEntity } from './entity/post-entity.type';
 import { createPostEntity } from './entity/create-post-entity';
 import { mapPrismaDocumentToPost } from './entity/map-prisma-document-to-post';
-import { PostFilter, postFilterToPrismaFilter } from './post.filter';
-import { MAX_POSTS_LIMIT } from './post.constant';
+import { PostListQuery } from './post.filter';
 
 const postRelations = {
   likes: true,
@@ -43,20 +42,26 @@ export class PostRepository extends BasePostgresRepository<PostEntity, Post> {
     return this.createEntityFromDocument(mapPrismaDocumentToPost(document));
   }
 
-  public async find(filter?: PostFilter): Promise<PostEntity[]> {
-    const where = filter ?? postFilterToPrismaFilter(filter);
+  public async find(
+    query: PostListQuery,
+  ): Promise<{ entities: PostEntity[]; totalItems: number }> {
+    const [documents, totalItems] = await Promise.all([
+      this.prismaClient.post.findMany({
+        ...query,
+        include: postRelations,
+      }),
+      this.prismaClient.post.count({
+        where: query.where,
+      }),
+    ]);
 
-    const documents = await this.prismaClient.post.findMany({
-      where,
-      take: MAX_POSTS_LIMIT,
-      include: postRelations,
-    });
-
-    return documents
+    const entities = documents
       .map((document) =>
         this.createEntityFromDocument(mapPrismaDocumentToPost(document)),
       )
       .filter((entity): entity is PostEntity => entity !== null);
+
+    return { entities, totalItems };
   }
 
   public override async deleteById(id: string): Promise<void> {
