@@ -1,11 +1,20 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 import { PostSortBy, SortDirection } from '@project/types';
 import {
   DEFAULT_PAGE,
   DEFAULT_POST_COUNT_LIMIT,
   MAX_POSTS_LIMIT,
+  STUB_USER_ID,
 } from '../post.constant';
 
 export class PostQueryDto {
@@ -58,4 +67,13 @@ export class PostQueryDto {
   @IsEnum(PostSortBy)
   @IsOptional()
   public sortBy: PostSortBy = PostSortBy.PublishedAt;
+
+  @ApiPropertyOptional({
+    description: 'Filter published posts by author user ID',
+    example: STUB_USER_ID,
+  })
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  public userId?: string;
 }

@@ -4,6 +4,7 @@ export { PostSortBy } from './lib/post-sort-by.enum';
 export type { User } from './lib/user.interface';
 export type { Comment } from './lib/comment.interface';
 export type { Like } from './lib/like.interface';
+export type { Subscription } from './lib/subscription.interface';
 export type { AuthUser } from './lib/auth-user.interface';
 export { PostType, PostStatus } from './lib/post.interface';
 export type {

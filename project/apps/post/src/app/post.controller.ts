@@ -52,6 +52,21 @@ export class PostController {
 
   @ApiResponse({
     status: HttpStatus.OK,
+    description: 'Personal feed of published posts',
+    type: PostWithPaginationRdo,
+  })
+  @Get('feed')
+  public async feed(@Query() query: PostQueryDto) {
+    const result = await this.postService.getFeed(query);
+
+    return fillDto(PostWithPaginationRdo, {
+      ...result,
+      entities: result.entities.map((post) => this.postService.toRdo(post)),
+    });
+  }
+
+  @ApiResponse({
+    status: HttpStatus.OK,
     description: 'Post found',
     type: VideoPostRdo,
   })

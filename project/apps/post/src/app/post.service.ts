@@ -14,6 +14,7 @@ import {
   SortDirection,
 } from '@project/types';
 import { PostRepository } from './post.repository';
+import { SubscriptionService } from './subscription/subscription.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { PostQueryDto } from './dto/post-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -40,7 +41,10 @@ import dayjs from 'dayjs';
 
 @Injectable()
 export class PostService {
-  constructor(private readonly postRepository: PostRepository) {}
+  constructor(
+    private readonly postRepository: PostRepository,
+    private readonly subscriptionService: SubscriptionService,
+  ) {}
 
   public async create(dto: CreatePostDto): Promise<PostEntity> {
     const entity = this.createEntity(dto);
@@ -60,17 +64,22 @@ export class PostService {
   public async getPosts(
     query: PostQueryDto,
   ): Promise<PaginationResult<PostEntity>> {
-    const listQuery = this.createListQuery(query);
-    const { entities, totalItems } = await this.postRepository.find(listQuery);
+    return this.getPaginatedPosts(this.createListQuery(query), query);
+  }
 
-    return {
-      entities,
-      totalItems,
-      currentPage: query.page,
-      itemsPerPage: query.limit,
-      totalPages:
-        totalItems > 0 ? Math.ceil(totalItems / query.limit) : 0,
-    };
+  public async getFeed(
+    query: PostQueryDto,
+    // Пока заглушка; позже id из JWT после сборки с user-сервисом
+    userId: string = STUB_USER_ID,
+  ): Promise<PaginationResult<PostEntity>> {
+    const authorIds =
+      await this.subscriptionService.findAuthorIdsBySubscriberId(userId);
+    const feedUserIds = [...new Set([userId, ...authorIds])];
+
+    return this.getPaginatedPosts(
+      this.createListQuery(query, feedUserIds),
+      query,
+    );
   }
 
   public async updatePost(id: string, dto: UpdatePostDto): Promise<PostEntity> {
@@ -123,10 +132,33 @@ export class PostService {
     }
   }
 
-  private createListQuery(query: PostQueryDto): PostListQuery {
+  private async getPaginatedPosts(
+    listQuery: PostListQuery,
+    query: PostQueryDto,
+  ): Promise<PaginationResult<PostEntity>> {
+    const { entities, totalItems } = await this.postRepository.find(listQuery);
+
+    return {
+      entities,
+      totalItems,
+      currentPage: query.page,
+      itemsPerPage: query.limit,
+      totalPages: totalItems > 0 ? Math.ceil(totalItems / query.limit) : 0,
+    };
+  }
+
+  private createListQuery(
+    query: PostQueryDto,
+    userIds?: string[],
+  ): PostListQuery {
     return {
       where: {
         status: PostStatus.Published,
+        ...(userIds
+          ? { userId: { in: userIds } }
+          : query.userId
+            ? { userId: query.userId }
+            : {}),
       },
       skip: (query.page - 1) * query.limit,
       take: query.limit,

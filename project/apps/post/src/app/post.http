@@ -73,6 +73,31 @@ GET http://localhost:3000/api/posts?limit=25&page=2&sortBy=likes&sortDirection=d
 
 ###
 
+# Get published posts of a specific user (stub author)
+GET http://localhost:3000/api/posts?userId=00000000-0000-0000-0000-000000000001 HTTP/1.1
+
+###
+
+# Get published posts of a specific user (stub reposter, includes their reposts)
+GET http://localhost:3000/api/posts?userId=00000000-0000-0000-0000-000000000002 HTTP/1.1
+
+###
+
+# Subscribe stub author to stub reposter
+POST http://localhost:3000/api/users/00000000-0000-0000-0000-000000000002/subscribe HTTP/1.1
+
+###
+
+# Personal feed (own posts + subscribed authors)
+GET http://localhost:3000/api/posts/feed HTTP/1.1
+
+###
+
+# Unsubscribe from stub reposter
+DELETE http://localhost:3000/api/users/00000000-0000-0000-0000-000000000002/subscribe HTTP/1.1
+
+###
+
 # Get post by ID
 GET http://localhost:3000/api/posts/f8c773df-15fe-43db-ba9f-c67a73788353 HTTP/1.1
 
