@@ -14,3 +14,5 @@ export type {
 } from './lib/post.interface';
 export type { Token } from './lib/token.interface';
 export type { TokenPayload } from './lib/token-payload.interface';
+export type { RefreshToken } from './lib/refresh-token.interface';
+export type { RefreshTokenPayload } from './lib/refresh-token-payload.interface';

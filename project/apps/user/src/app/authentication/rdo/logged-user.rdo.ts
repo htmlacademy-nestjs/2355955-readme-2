@@ -15,4 +15,10 @@ export class LoggedUserRdo {
   })
   @Expose()
   public email!: string;
+
+  @Expose()
+  public accessToken!: string;
+
+  @Expose()
+  public refreshToken!: string;
 }

@@ -16,6 +16,8 @@ import { LoginUserDto } from './dto/login-user.dto';
 import { LoggedUserRdo } from './rdo/logged-user.rdo';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
 
 @ApiTags('authentication')
 @Controller('auth')
@@ -48,6 +50,23 @@ export class AuthenticationController {
     const userToken =
       await this.authenticationService.createUserToken(verifiedUser);
     return fillDto(LoggedUserRdo, { ...verifiedUser.toPOJO(), ...userToken });
+  }
+
+  @ApiResponse({
+    type: LoggedUserRdo,
+    status: HttpStatus.OK,
+    description: 'Access token has been successfully refreshed.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Refresh token is invalid or expired.',
+  })
+  @UseGuards(JwtRefreshGuard)
+  @Post('refresh')
+  public async refresh(@Body() dto: RefreshTokenDto) {
+    const { user, tokens } =
+      await this.authenticationService.createRefreshUserToken(dto);
+    return fillDto(LoggedUserRdo, { ...user.toPOJO(), ...tokens });
   }
 
   @ApiResponse({
