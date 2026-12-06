@@ -17,6 +17,7 @@ import { PostRepository } from './post.repository';
 import { SubscriptionService } from './subscription/subscription.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { PostQueryDto } from './dto/post-query.dto';
+import { PostSearchQueryDto } from './dto/post-search-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostListQuery } from './post.filter';
 import { PostEntity } from './entity/post-entity.type';
@@ -34,6 +35,7 @@ import {
   CANNOT_REPOST_OWN_POST,
   POST_ALREADY_REPOSTED,
   POST_NOT_FOUND,
+  SEARCH_POSTS_LIMIT,
   STUB_REPOSTER_USER_ID,
   STUB_USER_ID,
 } from './post.constant';
@@ -80,6 +82,23 @@ export class PostService {
       this.createListQuery(query, feedUserIds),
       query,
     );
+  }
+
+  public async search(query: PostSearchQueryDto): Promise<PostEntity[]> {
+    const { entities } = await this.postRepository.find({
+      where: {
+        status: PostStatus.Published,
+        title: {
+          contains: query.title,
+          mode: 'insensitive',
+        },
+      },
+      skip: 0,
+      take: SEARCH_POSTS_LIMIT,
+      orderBy: { publishedAt: 'desc' },
+    });
+
+    return entities;
   }
 
   public async updatePost(id: string, dto: UpdatePostDto): Promise<PostEntity> {

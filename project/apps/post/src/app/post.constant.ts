@@ -11,3 +11,4 @@ export const POST_ALREADY_REPOSTED = 'Post already reposted';
 export const DEFAULT_POST_COUNT_LIMIT = 25;
 export const MAX_POSTS_LIMIT = 25;
 export const DEFAULT_PAGE = 1;
+export const SEARCH_POSTS_LIMIT = 20;

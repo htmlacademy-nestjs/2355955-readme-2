@@ -15,6 +15,7 @@ import { fillDto } from '@project/helpers';
 import { PostService } from './post.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { PostQueryDto } from './dto/post-query.dto';
+import { PostSearchQueryDto } from './dto/post-search-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostWithPaginationRdo } from './rdo/post-with-pagination-rdo';
 import { VideoPostRdo } from './rdo/video-post.rdo';
@@ -63,6 +64,17 @@ export class PostController {
       ...result,
       entities: result.entities.map((post) => this.postService.toRdo(post)),
     });
+  }
+
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Published posts whose titles match the search query',
+    type: [VideoPostRdo],
+  })
+  @Get('search')
+  public async search(@Query() query: PostSearchQueryDto) {
+    const posts = await this.postService.search(query);
+    return posts.map((post) => this.postService.toRdo(post));
   }
 
   @ApiResponse({
