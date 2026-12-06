@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { fillDto } from '@project/helpers';
+import { UuidValidationPipe } from '@project/core-pipes';
 import { CommentService } from './comment.service';
 import { CommentQueryDto } from './dto/comment-query.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
@@ -35,7 +36,7 @@ export class CommentController {
   })
   @Post()
   public async create(
-    @Param('postId') postId: string,
+    @Param('postId', UuidValidationPipe) postId: string,
     @Body() dto: CreateCommentDto,
   ) {
     const comment = await this.commentService.create(postId, dto);
@@ -53,7 +54,7 @@ export class CommentController {
   })
   @Get()
   public async index(
-    @Param('postId') postId: string,
+    @Param('postId', UuidValidationPipe) postId: string,
     @Query() query: CommentQueryDto,
   ) {
     const result = await this.commentService.getComments(postId, query);
@@ -76,7 +77,10 @@ export class CommentController {
     description: 'Comment not found',
   })
   @Get(':id')
-  public async show(@Param('id') id: string) {
+  public async show(
+    @Param('postId', UuidValidationPipe) _postId: string,
+    @Param('id', UuidValidationPipe) id: string,
+  ) {
     const comment = await this.commentService.getComment(id);
     return this.commentService.toRdo(comment);
   }
@@ -91,7 +95,11 @@ export class CommentController {
     description: 'Comment not found',
   })
   @Patch(':id')
-  public async update(@Param('id') id: string, @Body() dto: UpdateCommentDto) {
+  public async update(
+    @Param('postId', UuidValidationPipe) _postId: string,
+    @Param('id', UuidValidationPipe) id: string,
+    @Body() dto: UpdateCommentDto,
+  ) {
     const comment = await this.commentService.updateComment(id, dto);
     return this.commentService.toRdo(comment);
   }
@@ -106,7 +114,10 @@ export class CommentController {
   })
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  public async deleteById(@Param('id') id: string) {
+  public async deleteById(
+    @Param('postId', UuidValidationPipe) _postId: string,
+    @Param('id', UuidValidationPipe) id: string,
+  ) {
     await this.commentService.deleteComment(id);
   }
 }

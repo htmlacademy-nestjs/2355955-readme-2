@@ -8,6 +8,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { UuidValidationPipe } from '@project/core-pipes';
 import { LikeService } from './like.service';
 import { LikeRdo } from './rdo/like.rdo';
 
@@ -30,7 +31,7 @@ export class LikeController {
     description: 'Post already liked',
   })
   @Post()
-  public async create(@Param('postId') postId: string) {
+  public async create(@Param('postId', UuidValidationPipe) postId: string) {
     const like = await this.likeService.create(postId);
     return this.likeService.toRdo(like);
   }
@@ -45,7 +46,7 @@ export class LikeController {
     description: 'Post not found',
   })
   @Get()
-  public async index(@Param('postId') postId: string) {
+  public async index(@Param('postId', UuidValidationPipe) postId: string) {
     const likes = await this.likeService.getLikes(postId);
     return likes.map((like) => this.likeService.toRdo(like));
   }
@@ -60,7 +61,10 @@ export class LikeController {
     description: 'Like not found',
   })
   @Get(':id')
-  public async show(@Param('id') id: string) {
+  public async show(
+    @Param('postId', UuidValidationPipe) _postId: string,
+    @Param('id', UuidValidationPipe) id: string,
+  ) {
     const like = await this.likeService.getLike(id);
     return this.likeService.toRdo(like);
   }
@@ -75,7 +79,10 @@ export class LikeController {
   })
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  public async deleteById(@Param('id') id: string) {
+  public async deleteById(
+    @Param('postId', UuidValidationPipe) _postId: string,
+    @Param('id', UuidValidationPipe) id: string,
+  ) {
     await this.likeService.deleteLike(id);
   }
 }

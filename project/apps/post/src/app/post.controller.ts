@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { fillDto } from '@project/helpers';
+import { UuidValidationPipe } from '@project/core-pipes';
 import { PostService } from './post.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { PostQueryDto } from './dto/post-query.dto';
@@ -102,7 +103,7 @@ export class PostController {
     description: 'Post not found',
   })
   @Get(':id')
-  public async show(@Param('id') id: string) {
+  public async show(@Param('id', UuidValidationPipe) id: string) {
     const post = await this.postService.getPost(id);
     return this.postService.toRdo(post);
   }
@@ -125,7 +126,7 @@ export class PostController {
     description: 'Post already reposted',
   })
   @Post(':id/repost')
-  public async repost(@Param('id') id: string) {
+  public async repost(@Param('id', UuidValidationPipe) id: string) {
     const post = await this.postService.repost(id);
     return this.postService.toRdo(post);
   }
@@ -140,7 +141,10 @@ export class PostController {
     description: 'Post not found',
   })
   @Patch(':id')
-  public async update(@Param('id') id: string, @Body() dto: UpdatePostDto) {
+  public async update(
+    @Param('id', UuidValidationPipe) id: string,
+    @Body() dto: UpdatePostDto,
+  ) {
     const post = await this.postService.updatePost(id, dto);
     return this.postService.toRdo(post);
   }
@@ -155,7 +159,7 @@ export class PostController {
   })
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  public async deleteById(@Param('id') id: string) {
+  public async deleteById(@Param('id', UuidValidationPipe) id: string) {
     await this.postService.deletePost(id);
   }
 }
