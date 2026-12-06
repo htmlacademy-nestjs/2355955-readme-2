@@ -36,3 +36,15 @@ Content-Type: application/json
 }
 
 ###
+
+# Change password
+POST http://localhost:3000/api/auth/change-password HTTP/1.1
+Authorization: Bearer replace-with-access-token
+Content-Type: application/json
+
+{
+  "currentPassword": "123456",
+  "newPassword": "654321"
+}
+
+###

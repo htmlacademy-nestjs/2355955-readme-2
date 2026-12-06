@@ -5,6 +5,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthenticationService } from './authentication.service';
@@ -18,6 +19,8 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { TokenPayload } from '@project/types';
 
 @ApiTags('authentication')
 @Controller('auth')
@@ -67,6 +70,30 @@ export class AuthenticationController {
     const { user, tokens } =
       await this.authenticationService.createRefreshUserToken(dto);
     return fillDto(LoggedUserRdo, { ...user.toPOJO(), ...tokens });
+  }
+
+  @ApiResponse({
+    type: LoggedUserRdo,
+    status: HttpStatus.OK,
+    description: 'Password has been successfully changed.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Access token is invalid or current password is wrong.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'New password matches the current one.',
+  })
+  @UseGuards(JwtAuthGuard)
+  @Post('change-password')
+  public async changePassword(
+    @Req() { user }: { user: TokenPayload },
+    @Body() dto: ChangePasswordDto,
+  ) {
+    const { user: existUser, tokens } =
+      await this.authenticationService.changePassword(user.sub, dto);
+    return fillDto(LoggedUserRdo, { ...existUser.toPOJO(), ...tokens });
   }
 
   @ApiResponse({

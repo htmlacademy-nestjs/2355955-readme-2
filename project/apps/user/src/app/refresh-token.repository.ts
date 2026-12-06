@@ -31,4 +31,8 @@ export class RefreshTokenRepository extends BaseMongoRepository<
   public async deleteByTokenId(tokenId: string): Promise<void> {
     await this.refreshTokenModel.deleteOne({ tokenId }).exec();
   }
+
+  public async deleteByUserId(userId: string): Promise<void> {
+    await this.refreshTokenModel.deleteMany({ userId }).exec();
+  }
 }

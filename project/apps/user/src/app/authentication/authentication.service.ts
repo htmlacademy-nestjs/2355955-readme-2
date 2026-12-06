@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -21,11 +22,13 @@ import {
   AUTH_USER_EXISTS,
   AUTH_USER_ID_MISSING,
   AUTH_USER_NOT_FOUND,
+  AUTH_USER_PASSWORD_SAME,
   AUTH_USER_PASSWORD_WRONG,
 } from './authentication.constant';
 import { UserEntity } from '../user.entity';
 import { LoginUserDto } from './dto/login-user.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import {
   RefreshTokenPayload,
   Token,
@@ -87,6 +90,28 @@ export class AuthenticationService {
     return user;
   }
 
+  public async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+  ): Promise<{ user: UserEntity; tokens: Token }> {
+    const { currentPassword, newPassword } = dto;
+    const existUser = await this.getUser(userId);
+
+    if (!(await existUser.comparePassword(currentPassword))) {
+      throw new UnauthorizedException(AUTH_USER_PASSWORD_WRONG);
+    }
+
+    if (await existUser.comparePassword(newPassword)) {
+      throw new BadRequestException(AUTH_USER_PASSWORD_SAME);
+    }
+
+    await existUser.setPassword(newPassword);
+    await this.userRepository.update(userId, existUser);
+    const tokens = await this.createUserToken(existUser);
+
+    return { user: existUser, tokens };
+  }
+
   public async createRefreshUserToken(dto: RefreshTokenDto): Promise<{
     user: UserEntity;
     tokens: Token;
@@ -114,6 +139,8 @@ export class AuthenticationService {
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
+
+    await this.refreshTokenRepository.deleteByUserId(user.id);
 
     const accessTokenPayload: TokenPayload = {
       sub: user.id,
