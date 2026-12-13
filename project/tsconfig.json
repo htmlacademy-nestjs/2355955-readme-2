@@ -53,6 +53,9 @@
     },
     {
       "path": "./libs/app/core/storage-config"
+    },
+    {
+      "path": "./libs/app/core/notification-config"
     }
   ]
 }

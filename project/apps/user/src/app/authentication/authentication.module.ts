@@ -10,11 +10,9 @@ import { getJwtOptions } from '@project/core-user-config';
 import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
 import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { PassportModule } from '@nestjs/passport';
-import {
-  RefreshTokenModel,
-  RefreshTokenSchema,
-} from '../refresh-token-model';
+import { RefreshTokenModel, RefreshTokenSchema } from '../refresh-token-model';
 import { RefreshTokenRepository } from '../refresh-token.repository';
+import { NotifyModule } from '../notification/notify.module';
 
 @Module({
   imports: [
@@ -33,6 +31,7 @@ import { RefreshTokenRepository } from '../refresh-token.repository';
       useFactory: getJwtOptions,
     }),
     PassportModule,
+    NotifyModule,
   ],
   controllers: [AuthenticationController],
   providers: [
