@@ -78,6 +78,11 @@ GET http://localhost:3000/api/posts?userId=00000000-0000-0000-0000-000000000001 
 
 ###
 
+# Get published posts filtered by type and tags
+GET http://localhost:3000/api/posts?type=text&tags=nestjs&tags=backend HTTP/1.1
+
+###
+
 # Get published posts of a specific user (stub reposter, includes their reposts)
 GET http://localhost:3000/api/posts?userId=00000000-0000-0000-0000-000000000002 HTTP/1.1
 
@@ -93,8 +98,13 @@ GET http://localhost:3000/api/posts/feed HTTP/1.1
 
 ###
 
-# Search published posts by title (max 20)
-GET http://localhost:3000/api/posts/search?title=NestJS HTTP/1.1
+# Personal feed filtered by type and tags
+GET http://localhost:3000/api/posts/feed?type=video&tags=backend HTTP/1.1
+
+###
+
+# Search published posts by title words (max 20)
+GET http://localhost:3000/api/posts/search?title=NestJS%20Prisma HTTP/1.1
 
 ###
 

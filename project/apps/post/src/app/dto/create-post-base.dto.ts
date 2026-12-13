@@ -1,4 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
@@ -7,6 +8,7 @@ import {
   Matches,
 } from 'class-validator';
 import { POST_TAG_REGEXP, POST_TAGS_MAX_COUNT } from '../post.constant';
+import { normalizeTags } from '../normalize-tags';
 
 export class CreatePostBaseDto {
   @ApiPropertyOptional({
@@ -17,6 +19,7 @@ export class CreatePostBaseDto {
     type: String,
   })
   @IsOptional()
+  @Transform(({ value }) => normalizeTags(value))
   @IsArray()
   @ArrayMaxSize(POST_TAGS_MAX_COUNT)
   @IsString({ each: true })

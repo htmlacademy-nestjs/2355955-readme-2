@@ -39,6 +39,7 @@ import {
   STUB_REPOSTER_USER_ID,
   STUB_USER_ID,
 } from './post.constant';
+import { normalizeTags } from './normalize-tags';
 import dayjs from 'dayjs';
 
 @Injectable()
@@ -96,13 +97,17 @@ export class PostService {
   }
 
   public async search(query: PostSearchQueryDto): Promise<PostEntity[]> {
+    const words = query.title.trim().split(/\s+/).filter(Boolean);
+
     const { entities } = await this.postRepository.find({
       where: {
         status: PostStatus.Published,
-        title: {
-          contains: query.title,
-          mode: 'insensitive',
-        },
+        AND: words.map((word) => ({
+          title: {
+            contains: word,
+            mode: Prisma.QueryMode.insensitive,
+          },
+        })),
       },
       skip: 0,
       take: SEARCH_POSTS_LIMIT,
@@ -114,7 +119,10 @@ export class PostService {
 
   public async updatePost(id: string, dto: UpdatePostDto): Promise<PostEntity> {
     const post = await this.getPost(id);
-    Object.assign(post, dto);
+    Object.assign(post, {
+      ...dto,
+      ...(dto.tags ? { tags: normalizeTags(dto.tags) } : {}),
+    });
     return this.postRepository.update(id, post);
   }
 
@@ -193,6 +201,8 @@ export class PostService {
           : query.userId
             ? { userId: query.userId }
             : {}),
+        ...(query.type ? { type: query.type } : {}),
+        ...(query.tags?.length ? { tags: { hasSome: query.tags } } : {}),
       },
       skip: (query.page - 1) * query.limit,
       take: query.limit,
@@ -220,7 +230,7 @@ export class PostService {
     const base = {
       userId: STUB_USER_ID,
       status: PostStatus.Published,
-      tags: dto.tags,
+      tags: normalizeTags(dto.tags),
       createdAt: now,
       publishedAt: now,
       isRepost: false,

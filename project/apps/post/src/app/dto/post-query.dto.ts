@@ -1,21 +1,27 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   Max,
   Min,
 } from 'class-validator';
-import { PostSortBy, SortDirection } from '@project/types';
+import { PostSortBy, PostType, SortDirection } from '@project/types';
 import {
   DEFAULT_PAGE,
   DEFAULT_POST_COUNT_LIMIT,
   MAX_POSTS_LIMIT,
+  POST_TAG_REGEXP,
+  POST_TAGS_MAX_COUNT,
   STUB_USER_ID,
 } from '../post.constant';
+import { normalizeTags } from '../normalize-tags';
 
 export class PostQueryDto {
   @ApiPropertyOptional({
@@ -76,4 +82,28 @@ export class PostQueryDto {
   @IsNotEmpty()
   @IsOptional()
   public userId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Filter posts by type',
+    enum: PostType,
+    example: PostType.Text,
+  })
+  @IsEnum(PostType)
+  @IsOptional()
+  public type?: PostType;
+
+  @ApiPropertyOptional({
+    description:
+      'Filter posts by tags. Tags are lowercased and deduplicated. Up to 8 tags.',
+    example: ['nestjs', 'backend'],
+    isArray: true,
+    type: String,
+  })
+  @IsOptional()
+  @Transform(({ value }) => normalizeTags(value))
+  @IsArray()
+  @ArrayMaxSize(POST_TAGS_MAX_COUNT)
+  @IsString({ each: true })
+  @Matches(POST_TAG_REGEXP, { each: true })
+  public tags?: string[];
 }

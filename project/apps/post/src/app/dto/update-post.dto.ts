@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PostStatus } from '@project/types';
+import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
@@ -28,6 +29,7 @@ import {
   POST_TITLE_MIN_LENGTH,
   YOUTUBE_URL_REGEXP,
 } from '../post.constant';
+import { normalizeTags } from '../normalize-tags';
 
 export class UpdatePostDto {
   @ApiPropertyOptional({
@@ -47,6 +49,7 @@ export class UpdatePostDto {
     type: String,
   })
   @IsOptional()
+  @Transform(({ value }) => normalizeTags(value))
   @IsArray()
   @ArrayMaxSize(POST_TAGS_MAX_COUNT)
   @IsString({ each: true })
