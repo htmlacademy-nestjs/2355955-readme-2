@@ -1,9 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { Comment as PrismaComment } from '@prisma/client';
+import { Comment as PrismaComment, Prisma, PostStatus } from '@prisma/client';
 import { Comment } from '@project/types';
 import { BasePostgresRepository } from '@project/core-repository';
 import { PrismaClientService } from '@project/post-models';
 import { CommentEntity } from './comment.entity';
+
+export type CommentListQuery = {
+  where: Prisma.CommentWhereInput;
+  orderBy: Prisma.CommentOrderByWithRelationInput;
+  skip: number;
+  take: number;
+};
 
 function mapPrismaComment(document: PrismaComment): Comment {
   return {
@@ -48,15 +55,22 @@ export class CommentRepository extends BasePostgresRepository<
     return this.createEntityFromDocument(mapPrismaComment(document));
   }
 
-  public async findByPostId(postId: string): Promise<CommentEntity[]> {
-    const documents = await this.prismaClient.comment.findMany({
-      where: { postId },
-      orderBy: { createdAt: 'desc' },
-    });
+  public async find(
+    query: CommentListQuery,
+  ): Promise<{ entities: CommentEntity[]; totalItems: number }> {
+    const [documents, totalItems] = await Promise.all([
+      this.prismaClient.comment.findMany(query),
+      this.prismaClient.comment.count({
+        where: query.where,
+      }),
+    ]);
 
-    return documents.map((document) =>
-      this.createEntityFromDocument(mapPrismaComment(document)),
-    );
+    return {
+      entities: documents.map((document) =>
+        this.createEntityFromDocument(mapPrismaComment(document)),
+      ),
+      totalItems,
+    };
   }
 
   public override async update(
@@ -82,6 +96,14 @@ export class CommentRepository extends BasePostgresRepository<
   public async postExists(postId: string): Promise<boolean> {
     const count = await this.prismaClient.post.count({
       where: { id: postId },
+    });
+
+    return count > 0;
+  }
+
+  public async publishedPostExists(postId: string): Promise<boolean> {
+    const count = await this.prismaClient.post.count({
+      where: { id: postId, status: PostStatus.published },
     });
 
     return count > 0;

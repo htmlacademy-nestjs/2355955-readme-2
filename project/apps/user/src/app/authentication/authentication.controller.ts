@@ -5,6 +5,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthenticationService } from './authentication.service';
@@ -14,8 +15,12 @@ import { fillDto } from '@project/helpers';
 import { MongoIdValidationPipe } from '@project/core-pipes';
 import { LoginUserDto } from './dto/login-user.dto';
 import { LoggedUserRdo } from './rdo/logged-user.rdo';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { TokenPayload } from '@project/types';
 
 @ApiTags('authentication')
 @Controller('auth')
@@ -51,9 +56,56 @@ export class AuthenticationController {
   }
 
   @ApiResponse({
+    type: LoggedUserRdo,
+    status: HttpStatus.OK,
+    description: 'Access token has been successfully refreshed.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Refresh token is invalid or expired.',
+  })
+  @UseGuards(JwtRefreshGuard)
+  @Post('refresh')
+  public async refresh(@Body() dto: RefreshTokenDto) {
+    const { user, tokens } =
+      await this.authenticationService.createRefreshUserToken(dto);
+    return fillDto(LoggedUserRdo, { ...user.toPOJO(), ...tokens });
+  }
+
+  @ApiBearerAuth('access-token')
+  @ApiResponse({
+    type: LoggedUserRdo,
+    status: HttpStatus.OK,
+    description: 'Password has been successfully changed.',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Access token is invalid or current password is wrong.',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'New password matches the current one.',
+  })
+  @UseGuards(JwtAuthGuard)
+  @Post('change-password')
+  public async changePassword(
+    @Req() { user }: { user: TokenPayload },
+    @Body() dto: ChangePasswordDto,
+  ) {
+    const { user: existUser, tokens } =
+      await this.authenticationService.changePassword(user.sub, dto);
+    return fillDto(LoggedUserRdo, { ...existUser.toPOJO(), ...tokens });
+  }
+
+  @ApiBearerAuth('access-token')
+  @ApiResponse({
     type: UserRdo,
     status: HttpStatus.OK,
     description: 'User found',
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Access token is invalid.',
   })
   @UseGuards(JwtAuthGuard)
   @Get(':id')

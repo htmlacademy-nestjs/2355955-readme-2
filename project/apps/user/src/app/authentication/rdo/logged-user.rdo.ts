@@ -15,4 +15,18 @@ export class LoggedUserRdo {
   })
   @Expose()
   public email!: string;
+
+  @ApiProperty({
+    description: 'JWT access token. Send as Authorization: Bearer <token>',
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+  })
+  @Expose()
+  public accessToken!: string;
+
+  @ApiProperty({
+    description: 'JWT refresh token. Send in the refresh request body',
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+  })
+  @Expose()
+  public refreshToken!: string;
 }

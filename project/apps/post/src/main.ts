@@ -6,6 +6,7 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { PostModule } from './app/post.module';
+import { POST_SWAGGER_EXTRA_MODELS } from './app/post-swagger';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
@@ -17,7 +18,9 @@ async function bootstrap() {
     .build();
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
-  const document = SwaggerModule.createDocument(app, config);
+  const document = SwaggerModule.createDocument(app, config, {
+    extraModels: POST_SWAGGER_EXTRA_MODELS,
+  });
   SwaggerModule.setup('spec', app, document);
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
   const port = process.env.PORT || 3000;

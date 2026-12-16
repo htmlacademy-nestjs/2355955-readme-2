@@ -1,14 +1,35 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PostStatus } from '@project/types';
+import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsEnum,
+  IsNotEmpty,
   IsOptional,
   IsString,
   IsUrl,
+  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
+import {
+  POST_ANNOUNCEMENT_MAX_LENGTH,
+  POST_ANNOUNCEMENT_MIN_LENGTH,
+  POST_LINK_DESCRIPTION_MAX_LENGTH,
+  POST_QUOTE_AUTHOR_MAX_LENGTH,
+  POST_QUOTE_AUTHOR_MIN_LENGTH,
+  POST_QUOTE_MAX_LENGTH,
+  POST_QUOTE_MIN_LENGTH,
+  POST_TAG_REGEXP,
+  POST_TAGS_MAX_COUNT,
+  POST_TEXT_MAX_LENGTH,
+  POST_TEXT_MIN_LENGTH,
+  POST_TITLE_MAX_LENGTH,
+  POST_TITLE_MIN_LENGTH,
+  YOUTUBE_URL_REGEXP,
+} from '../post.constant';
+import { normalizeTags } from '../normalize-tags';
 
 export class UpdatePostDto {
   @ApiPropertyOptional({
@@ -21,26 +42,30 @@ export class UpdatePostDto {
   public status?: PostStatus;
 
   @ApiPropertyOptional({
-    description: 'Post tags',
+    description:
+      'Post tags. A tag starts with a letter, is 3–10 characters, and contains no spaces. Up to 8 tags.',
     example: ['nestjs', 'backend'],
     isArray: true,
     type: String,
   })
   @IsOptional()
+  @Transform(({ value }) => normalizeTags(value))
   @IsArray()
+  @ArrayMaxSize(POST_TAGS_MAX_COUNT)
   @IsString({ each: true })
+  @Matches(POST_TAG_REGEXP, { each: true })
   public tags?: string[];
 
   @ApiPropertyOptional({
     description: 'Post title',
     example: 'How to build NestJS REST API',
-    minLength: 20,
-    maxLength: 50,
+    minLength: POST_TITLE_MIN_LENGTH,
+    maxLength: POST_TITLE_MAX_LENGTH,
   })
   @IsOptional()
   @IsString()
-  @MinLength(20)
-  @MaxLength(50)
+  @MinLength(POST_TITLE_MIN_LENGTH)
+  @MaxLength(POST_TITLE_MAX_LENGTH)
   public title?: string;
 
   @ApiPropertyOptional({
@@ -48,51 +73,52 @@ export class UpdatePostDto {
     example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
   })
   @IsOptional()
-  @IsUrl()
+  @IsUrl({ require_protocol: true })
+  @Matches(YOUTUBE_URL_REGEXP)
   public videoUrl?: string;
 
   @ApiPropertyOptional({
     description: 'Post announcement',
-    minLength: 50,
-    maxLength: 255,
+    minLength: POST_ANNOUNCEMENT_MIN_LENGTH,
+    maxLength: POST_ANNOUNCEMENT_MAX_LENGTH,
   })
   @IsOptional()
   @IsString()
-  @MinLength(50)
-  @MaxLength(255)
+  @MinLength(POST_ANNOUNCEMENT_MIN_LENGTH)
+  @MaxLength(POST_ANNOUNCEMENT_MAX_LENGTH)
   public announcement?: string;
 
   @ApiPropertyOptional({
     description: 'Post text',
-    minLength: 100,
-    maxLength: 1024,
+    minLength: POST_TEXT_MIN_LENGTH,
+    maxLength: POST_TEXT_MAX_LENGTH,
   })
   @IsOptional()
   @IsString()
-  @MinLength(100)
-  @MaxLength(1024)
+  @MinLength(POST_TEXT_MIN_LENGTH)
+  @MaxLength(POST_TEXT_MAX_LENGTH)
   public text?: string;
 
   @ApiPropertyOptional({
     description: 'Quote text',
-    minLength: 20,
-    maxLength: 300,
+    minLength: POST_QUOTE_MIN_LENGTH,
+    maxLength: POST_QUOTE_MAX_LENGTH,
   })
   @IsOptional()
   @IsString()
-  @MinLength(20)
-  @MaxLength(300)
+  @MinLength(POST_QUOTE_MIN_LENGTH)
+  @MaxLength(POST_QUOTE_MAX_LENGTH)
   public quote?: string;
 
   @ApiPropertyOptional({
     description: 'Quote author',
-    minLength: 3,
-    maxLength: 50,
+    minLength: POST_QUOTE_AUTHOR_MIN_LENGTH,
+    maxLength: POST_QUOTE_AUTHOR_MAX_LENGTH,
   })
   @IsOptional()
   @IsString()
-  @MinLength(3)
-  @MaxLength(50)
+  @MinLength(POST_QUOTE_AUTHOR_MIN_LENGTH)
+  @MaxLength(POST_QUOTE_AUTHOR_MAX_LENGTH)
   public author?: string;
 
   @ApiPropertyOptional({
@@ -101,6 +127,7 @@ export class UpdatePostDto {
   })
   @IsOptional()
   @IsString()
+  @IsNotEmpty()
   public photoPath?: string;
 
   @ApiPropertyOptional({
@@ -108,15 +135,15 @@ export class UpdatePostDto {
     example: 'https://nestjs.com',
   })
   @IsOptional()
-  @IsUrl()
+  @IsUrl({ require_protocol: true })
   public link?: string;
 
   @ApiPropertyOptional({
     description: 'Link description',
-    maxLength: 300,
+    maxLength: POST_LINK_DESCRIPTION_MAX_LENGTH,
   })
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(POST_LINK_DESCRIPTION_MAX_LENGTH)
   public description?: string;
 }

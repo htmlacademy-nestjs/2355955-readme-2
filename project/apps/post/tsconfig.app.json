@@ -23,6 +23,12 @@
   ],
   "references": [
     {
+      "path": "../../libs/app/core/post/models/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/app/core/pipes/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/app/helpers/tsconfig.lib.json"
     },
     {

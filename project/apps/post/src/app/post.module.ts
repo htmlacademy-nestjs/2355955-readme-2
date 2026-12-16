@@ -5,9 +5,10 @@ import { PostRepository } from './post.repository';
 import { PrismaClientModule } from '@project/post-models';
 import { LikeModule } from './post-like/like.module';
 import { CommentModule } from './post-comment/comment.module';
+import { SubscriptionModule } from './subscription/subscription.module';
 
 @Module({
-  imports: [PrismaClientModule, CommentModule, LikeModule],
+  imports: [PrismaClientModule, CommentModule, LikeModule, SubscriptionModule],
   controllers: [PostController],
   providers: [PostService, PostRepository],
 })

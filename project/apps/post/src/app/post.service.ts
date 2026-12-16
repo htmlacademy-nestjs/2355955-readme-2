@@ -4,11 +4,22 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { fillDto } from '@project/helpers';
-import { PostStatus, PostType } from '@project/types';
+import {
+  PaginationResult,
+  PostSortBy,
+  PostStatus,
+  PostType,
+  SortDirection,
+} from '@project/types';
 import { PostRepository } from './post.repository';
+import { SubscriptionService } from './subscription/subscription.service';
 import { CreatePostDto } from './dto/create-post.dto';
+import { PostQueryDto } from './dto/post-query.dto';
+import { PostSearchQueryDto } from './dto/post-search-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { PostListQuery } from './post.filter';
 import { PostEntity } from './entity/post-entity.type';
 import { VideoPostEntity } from './entity/video-post.entity';
 import { TextPostEntity } from './entity/text-post.entity';
@@ -24,14 +35,19 @@ import {
   CANNOT_REPOST_OWN_POST,
   POST_ALREADY_REPOSTED,
   POST_NOT_FOUND,
+  SEARCH_POSTS_LIMIT,
   STUB_REPOSTER_USER_ID,
   STUB_USER_ID,
 } from './post.constant';
+import { normalizeTags } from './normalize-tags';
 import dayjs from 'dayjs';
 
 @Injectable()
 export class PostService {
-  constructor(private readonly postRepository: PostRepository) {}
+  constructor(
+    private readonly postRepository: PostRepository,
+    private readonly subscriptionService: SubscriptionService,
+  ) {}
 
   public async create(dto: CreatePostDto): Promise<PostEntity> {
     const entity = this.createEntity(dto);
@@ -48,13 +64,65 @@ export class PostService {
     return post;
   }
 
-  public async getPosts(): Promise<PostEntity[]> {
-    return this.postRepository.findAll();
+  public async getPosts(
+    query: PostQueryDto,
+  ): Promise<PaginationResult<PostEntity>> {
+    return this.getPaginatedPosts(this.createListQuery(query), query);
+  }
+
+  public async getFeed(
+    query: PostQueryDto,
+    // Пока заглушка; позже id из JWT после сборки с user-сервисом
+    userId: string = STUB_USER_ID,
+  ): Promise<PaginationResult<PostEntity>> {
+    const authorIds =
+      await this.subscriptionService.findAuthorIdsBySubscriberId(userId);
+    const feedUserIds = [...new Set([userId, ...authorIds])];
+
+    return this.getPaginatedPosts(
+      this.createListQuery(query, feedUserIds),
+      query,
+    );
+  }
+
+  public async getDrafts(
+    query: PostQueryDto,
+    // Пока заглушка; позже id из JWT после сборки с user-сервисом
+    userId: string = STUB_USER_ID,
+  ): Promise<PaginationResult<PostEntity>> {
+    return this.getPaginatedPosts(
+      this.createListQuery(query, [userId], PostStatus.Draft),
+      query,
+    );
+  }
+
+  public async search(query: PostSearchQueryDto): Promise<PostEntity[]> {
+    const words = query.title.trim().split(/\s+/).filter(Boolean);
+
+    const { entities } = await this.postRepository.find({
+      where: {
+        status: PostStatus.Published,
+        AND: words.map((word) => ({
+          title: {
+            contains: word,
+            mode: Prisma.QueryMode.insensitive,
+          },
+        })),
+      },
+      skip: 0,
+      take: SEARCH_POSTS_LIMIT,
+      orderBy: { publishedAt: 'desc' },
+    });
+
+    return entities;
   }
 
   public async updatePost(id: string, dto: UpdatePostDto): Promise<PostEntity> {
     const post = await this.getPost(id);
-    Object.assign(post, dto);
+    Object.assign(post, {
+      ...dto,
+      ...(dto.tags ? { tags: normalizeTags(dto.tags) } : {}),
+    });
     return this.postRepository.update(id, post);
   }
 
@@ -73,7 +141,10 @@ export class PostService {
       throw new BadRequestException(CANNOT_REPOST_OWN_POST);
     }
 
-    const existingRepost = await this.findRepostByUser(userId, postId);
+    const existingRepost = await this.postRepository.findRepostByUser(
+      userId,
+      postId,
+    );
 
     if (existingRepost) {
       throw new ConflictException(POST_ALREADY_REPOSTED);
@@ -102,18 +173,56 @@ export class PostService {
     }
   }
 
-  private async findRepostByUser(
-    userId: string,
-    originalPostId: string,
-  ): Promise<PostEntity | null> {
-    const posts = await this.postRepository.findAll();
+  private async getPaginatedPosts(
+    listQuery: PostListQuery,
+    query: PostQueryDto,
+  ): Promise<PaginationResult<PostEntity>> {
+    const { entities, totalItems } = await this.postRepository.find(listQuery);
 
-    return (
-      posts.find(
-        (post) =>
-          post.userId === userId && post.originalPostId === originalPostId,
-      ) ?? null
-    );
+    return {
+      entities,
+      totalItems,
+      currentPage: query.page,
+      itemsPerPage: query.limit,
+      totalPages: totalItems > 0 ? Math.ceil(totalItems / query.limit) : 0,
+    };
+  }
+
+  private createListQuery(
+    query: PostQueryDto,
+    userIds?: string[],
+    status: PostStatus = PostStatus.Published,
+  ): PostListQuery {
+    return {
+      where: {
+        status,
+        ...(userIds
+          ? { userId: { in: userIds } }
+          : query.userId
+            ? { userId: query.userId }
+            : {}),
+        ...(query.type ? { type: query.type } : {}),
+        ...(query.tags?.length ? { tags: { hasSome: query.tags } } : {}),
+      },
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
+      orderBy: this.getOrderBy(query.sortBy, query.sortDirection),
+    };
+  }
+
+  private getOrderBy(
+    sortBy: PostSortBy,
+    sortDirection: SortDirection,
+  ): Prisma.PostOrderByWithRelationInput {
+    switch (sortBy) {
+      case PostSortBy.Likes:
+        return { likes: { _count: sortDirection } };
+      case PostSortBy.Comments:
+        return { comments: { _count: sortDirection } };
+      case PostSortBy.PublishedAt:
+      default:
+        return { publishedAt: sortDirection };
+    }
   }
 
   private createEntity(dto: CreatePostDto): PostEntity {
@@ -121,7 +230,7 @@ export class PostService {
     const base = {
       userId: STUB_USER_ID,
       status: PostStatus.Published,
-      tags: dto.tags,
+      tags: normalizeTags(dto.tags),
       createdAt: now,
       publishedAt: now,
       isRepost: false,

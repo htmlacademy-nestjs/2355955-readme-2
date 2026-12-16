@@ -63,8 +63,58 @@ Content-Type: application/json
 
 ###
 
-# Get all posts
+# Get published posts (defaults: limit=25, page=1, sortBy=publishedAt, sortDirection=desc)
 GET http://localhost:3000/api/posts HTTP/1.1
+
+###
+
+# Get published posts, page 2, sort by likes
+GET http://localhost:3000/api/posts?limit=25&page=2&sortBy=likes&sortDirection=desc HTTP/1.1
+
+###
+
+# Get published posts of a specific user (stub author)
+GET http://localhost:3000/api/posts?userId=00000000-0000-0000-0000-000000000001 HTTP/1.1
+
+###
+
+# Get published posts filtered by type and tags
+GET http://localhost:3000/api/posts?type=text&tags=nestjs&tags=backend HTTP/1.1
+
+###
+
+# Get published posts of a specific user (stub reposter, includes their reposts)
+GET http://localhost:3000/api/posts?userId=00000000-0000-0000-0000-000000000002 HTTP/1.1
+
+###
+
+# Subscribe stub author to stub reposter
+POST http://localhost:3000/api/users/00000000-0000-0000-0000-000000000002/subscribe HTTP/1.1
+
+###
+
+# Personal feed (own posts + subscribed authors)
+GET http://localhost:3000/api/posts/feed HTTP/1.1
+
+###
+
+# Personal feed filtered by type and tags
+GET http://localhost:3000/api/posts/feed?type=video&tags=backend HTTP/1.1
+
+###
+
+# Search published posts by title words (max 20)
+GET http://localhost:3000/api/posts/search?title=NestJS%20Prisma HTTP/1.1
+
+###
+
+# Get own drafts (stub author)
+GET http://localhost:3000/api/posts/drafts HTTP/1.1
+
+###
+
+# Unsubscribe from stub reposter
+DELETE http://localhost:3000/api/users/00000000-0000-0000-0000-000000000002/subscribe HTTP/1.1
 
 ###
 
@@ -92,5 +142,15 @@ POST http://localhost:3000/api/posts/00000000-0000-0000-0000-000000000001/repost
 
 # Delete post by ID
 DELETE http://localhost:3000/api/posts/b21e9992-d34b-4f88-95e4-af01102a57d3 HTTP/1.1
+
+###
+
+# Get comments of a published post (defaults: limit=50, page=1)
+GET http://localhost:3000/api/posts/f8c773df-15fe-43db-ba9f-c67a73788353/comments HTTP/1.1
+
+###
+
+# Get the next 50 comments
+GET http://localhost:3000/api/posts/f8c773df-15fe-43db-ba9f-c67a73788353/comments?page=2 HTTP/1.1
 
 ###

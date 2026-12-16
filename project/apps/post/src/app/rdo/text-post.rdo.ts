@@ -1,8 +1,17 @@
 import { Expose } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
+import { PostType } from '@project/types';
 import { PostRdo } from './post.rdo';
 
 export class TextPostRdo extends PostRdo {
+  @ApiProperty({
+    description: 'Post type',
+    enum: [PostType.Text],
+    example: PostType.Text,
+  })
+  @Expose()
+  public type!: PostType.Text;
+
   @ApiProperty({
     description: 'Post title',
     example: 'Useful tips for NestJS beginners',

@@ -8,7 +8,13 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { getJwtOptions } from '@project/core-user-config';
 import { JwtAccessStrategy } from './strategies/jwt-access.strategy';
+import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { PassportModule } from '@nestjs/passport';
+import {
+  RefreshTokenModel,
+  RefreshTokenSchema,
+} from '../refresh-token-model';
+import { RefreshTokenRepository } from '../refresh-token.repository';
 
 @Module({
   imports: [
@@ -16,6 +22,10 @@ import { PassportModule } from '@nestjs/passport';
       {
         name: UserModel.name,
         schema: UserSchema,
+      },
+      {
+        name: RefreshTokenModel.name,
+        schema: RefreshTokenSchema,
       },
     ]),
     JwtModule.registerAsync({
@@ -25,6 +35,12 @@ import { PassportModule } from '@nestjs/passport';
     PassportModule,
   ],
   controllers: [AuthenticationController],
-  providers: [AuthenticationService, UserRepository, JwtAccessStrategy],
+  providers: [
+    AuthenticationService,
+    UserRepository,
+    RefreshTokenRepository,
+    JwtAccessStrategy,
+    JwtRefreshStrategy,
+  ],
 })
 export class AuthenticationModule {}

@@ -50,6 +50,9 @@
     },
     {
       "path": "./libs/app/core/pipes"
+    },
+    {
+      "path": "./libs/app/core/storage-config"
     }
   ]
 }

@@ -8,22 +8,39 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiExtraModels, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { fillDto } from '@project/helpers';
+import { UuidValidationPipe } from '@project/core-pipes';
 import { PostService } from './post.service';
 import { CreatePostDto } from './dto/create-post.dto';
+import { PostQueryDto } from './dto/post-query.dto';
+import { PostSearchQueryDto } from './dto/post-search-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
-import { VideoPostRdo } from './rdo/video-post.rdo';
+import { PostWithPaginationRdo } from './rdo/post-with-pagination-rdo';
+import {
+  POST_SWAGGER_EXTRA_MODELS,
+  postCreateBodySchema,
+  postRdoArraySchema,
+  postRdoSchema,
+} from './post-swagger';
 
 @ApiTags('posts')
+@ApiExtraModels(...POST_SWAGGER_EXTRA_MODELS)
 @Controller('posts')
 export class PostController {
   constructor(private readonly postService: PostService) {}
 
+  @ApiBody({
+    description:
+      'Post payload. Required fields depend on type: video, text, quote, photo or link.',
+    schema: postCreateBodySchema,
+  })
   @ApiResponse({
     status: HttpStatus.CREATED,
     description: 'The new post has been successfully created.',
-    type: VideoPostRdo,
+    schema: postRdoSchema,
   })
   @Post()
   public async create(@Body() dto: CreatePostDto) {
@@ -34,25 +51,70 @@ export class PostController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Posts list',
-    type: [VideoPostRdo],
+    type: PostWithPaginationRdo,
   })
   @Get()
-  public async index() {
-    const posts = await this.postService.getPosts();
+  public async index(@Query() query: PostQueryDto) {
+    const result = await this.postService.getPosts(query);
+
+    return fillDto(PostWithPaginationRdo, {
+      ...result,
+      entities: result.entities.map((post) => this.postService.toRdo(post)),
+    });
+  }
+
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Personal feed of published posts',
+    type: PostWithPaginationRdo,
+  })
+  @Get('feed')
+  public async feed(@Query() query: PostQueryDto) {
+    const result = await this.postService.getFeed(query);
+
+    return fillDto(PostWithPaginationRdo, {
+      ...result,
+      entities: result.entities.map((post) => this.postService.toRdo(post)),
+    });
+  }
+
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Published posts whose titles match the search query',
+    schema: postRdoArraySchema,
+  })
+  @Get('search')
+  public async search(@Query() query: PostSearchQueryDto) {
+    const posts = await this.postService.search(query);
     return posts.map((post) => this.postService.toRdo(post));
   }
 
   @ApiResponse({
     status: HttpStatus.OK,
+    description: 'Personal list of draft posts',
+    type: PostWithPaginationRdo,
+  })
+  @Get('drafts')
+  public async drafts(@Query() query: PostQueryDto) {
+    const result = await this.postService.getDrafts(query);
+
+    return fillDto(PostWithPaginationRdo, {
+      ...result,
+      entities: result.entities.map((post) => this.postService.toRdo(post)),
+    });
+  }
+
+  @ApiResponse({
+    status: HttpStatus.OK,
     description: 'Post found',
-    type: VideoPostRdo,
+    schema: postRdoSchema,
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
     description: 'Post not found',
   })
   @Get(':id')
-  public async show(@Param('id') id: string) {
+  public async show(@Param('id', UuidValidationPipe) id: string) {
     const post = await this.postService.getPost(id);
     return this.postService.toRdo(post);
   }
@@ -60,7 +122,7 @@ export class PostController {
   @ApiResponse({
     status: HttpStatus.CREATED,
     description: 'Post has been successfully reposted.',
-    type: VideoPostRdo,
+    schema: postRdoSchema,
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -75,7 +137,7 @@ export class PostController {
     description: 'Post already reposted',
   })
   @Post(':id/repost')
-  public async repost(@Param('id') id: string) {
+  public async repost(@Param('id', UuidValidationPipe) id: string) {
     const post = await this.postService.repost(id);
     return this.postService.toRdo(post);
   }
@@ -83,14 +145,17 @@ export class PostController {
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'Post has been successfully updated.',
-    type: VideoPostRdo,
+    schema: postRdoSchema,
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
     description: 'Post not found',
   })
   @Patch(':id')
-  public async update(@Param('id') id: string, @Body() dto: UpdatePostDto) {
+  public async update(
+    @Param('id', UuidValidationPipe) id: string,
+    @Body() dto: UpdatePostDto,
+  ) {
     const post = await this.postService.updatePost(id, dto);
     return this.postService.toRdo(post);
   }
@@ -105,7 +170,7 @@ export class PostController {
   })
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  public async deleteById(@Param('id') id: string) {
+  public async deleteById(@Param('id', UuidValidationPipe) id: string) {
     await this.postService.deletePost(id);
   }
 }
