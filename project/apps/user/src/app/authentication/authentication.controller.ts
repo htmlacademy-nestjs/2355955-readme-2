@@ -21,11 +21,15 @@ import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { TokenPayload } from '@project/types';
+import { NotifyService } from '../notification/notify.service';
 
 @ApiTags('authentication')
 @Controller('auth')
 export class AuthenticationController {
-  constructor(private readonly authenticationService: AuthenticationService) {}
+  constructor(
+    private readonly authenticationService: AuthenticationService,
+    private readonly notifyService: NotifyService,
+  ) {}
 
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -35,6 +39,8 @@ export class AuthenticationController {
   @Post('register')
   public async create(@Body() dto: CreateUserDto) {
     const newUser = await this.authenticationService.register(dto);
+    const { email, firstname, lastname } = newUser;
+    await this.notifyService.registerSubscriber({ email, firstname, lastname });
     return fillDto(UserRdo, newUser.toPOJO());
   }
 
