@@ -119,4 +119,9 @@ export class AuthenticationController {
     const existUser = await this.authenticationService.getUser(id);
     return fillDto(UserRdo, existUser.toPOJO());
   }
+  @UseGuards(JwtAuthGuard)
+  @Post('check')
+  public async checkToken(@Req() { user }: { user: TokenPayload }) {
+    return user;
+  }
 }

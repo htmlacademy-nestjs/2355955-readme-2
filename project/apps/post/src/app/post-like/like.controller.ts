@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -31,8 +32,11 @@ export class LikeController {
     description: 'Post already liked',
   })
   @Post()
-  public async create(@Param('postId', UuidValidationPipe) postId: string) {
-    const like = await this.likeService.create(postId);
+  public async create(
+    @Param('postId', UuidValidationPipe) postId: string,
+    @Body() body: { userId?: string },
+  ) {
+    const like = await this.likeService.create(postId, body?.userId);
     return this.likeService.toRdo(like);
   }
 

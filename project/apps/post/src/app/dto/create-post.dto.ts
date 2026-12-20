@@ -42,6 +42,14 @@ export class CreatePostDto {
   public type!: PostType;
 
   @ApiPropertyOptional({
+    description: 'Author user ID. Set by API Gateway from the access token.',
+    example: '507f1f77bcf86cd799439011',
+  })
+  @IsOptional()
+  @IsString()
+  public userId?: string;
+
+  @ApiPropertyOptional({
     description:
       'Post tags. A tag starts with a letter, is 3–10 characters, and contains no spaces. Up to 8 tags.',
     example: ['nestjs', 'backend'],

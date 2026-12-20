@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   HttpCode,
@@ -29,8 +30,14 @@ export class SubscriptionController {
     description: 'Already subscribed',
   })
   @Post()
-  public async create(@Param('authorId') authorId: string) {
-    const subscription = await this.subscriptionService.subscribe(authorId);
+  public async create(
+    @Param('authorId') authorId: string,
+    @Body() body: { userId?: string },
+  ) {
+    const subscription = await this.subscriptionService.subscribe(
+      authorId,
+      body?.userId,
+    );
     return this.subscriptionService.toRdo(subscription);
   }
 
@@ -44,7 +51,10 @@ export class SubscriptionController {
   })
   @Delete()
   @HttpCode(HttpStatus.NO_CONTENT)
-  public async delete(@Param('authorId') authorId: string) {
-    await this.subscriptionService.unsubscribe(authorId);
+  public async delete(
+    @Param('authorId') authorId: string,
+    @Body() body: { userId?: string },
+  ) {
+    await this.subscriptionService.unsubscribe(authorId, body?.userId);
   }
 }
