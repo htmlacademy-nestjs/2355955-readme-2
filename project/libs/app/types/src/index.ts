@@ -6,6 +6,8 @@ export type { Comment } from './lib/comment.interface';
 export type { Like } from './lib/like.interface';
 export type { Subscription } from './lib/subscription.interface';
 export type { Subscriber } from './lib/subscriber.interface';
+export type { NewPostNotification } from './lib/new-post-notification.interface';
+export type { NewsletterPost } from './lib/newsletter-post.interface';
 export type { AuthUser } from './lib/auth-user.interface';
 export { PostType, PostStatus } from './lib/post.interface';
 export type {

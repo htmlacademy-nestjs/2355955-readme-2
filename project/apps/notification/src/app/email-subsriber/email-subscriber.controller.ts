@@ -14,9 +14,9 @@ export class EmailSubscriberController {
   ) {}
 
   @RabbitSubscribe({
-    exchange: 'notify.exchange',
+    connection: 'email',
+    name: 'emailSubscriber',
     routingKey: RabbitRouting.AddSubscriber,
-    queue: 'notify.email',
   })
   public async create(subscriber: CreateSubscriberDto) {
     await this.subscriberService.addSubscriber(subscriber);

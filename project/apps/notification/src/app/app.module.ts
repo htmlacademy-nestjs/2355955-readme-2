@@ -7,12 +7,16 @@ import {
 } from '@project/core-notification-config';
 
 import { EmailSubscriberModule } from './email-subsriber/email-subscriber.module';
+import { NewPostModule } from './new-post/new-post.module';
+import { DigestModule } from './digest/digest.module';
 
 @Module({
   imports: [
     MongooseModule.forRootAsync(getMongooseOptions()),
     NotifyConfigModule,
     EmailSubscriberModule,
+    NewPostModule,
+    DigestModule,
   ],
   controllers: [],
   providers: [],

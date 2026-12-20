@@ -6,6 +6,7 @@ const DEFAULT_MONGO_PORT = 27017;
 const ENVIRONMENTS = ['development', 'production', 'stage'] as const;
 const DEFAULT_RABBIT_PORT = 5672;
 const DEFAULT_SMTP_PORT = 25;
+const DEFAULT_DIGEST_INTERVAL_MS = 60_000;
 type Environment = (typeof ENVIRONMENTS)[number];
 
 export interface NotifyConfig {
@@ -24,6 +25,7 @@ export interface NotifyConfig {
     password: string;
     user: string;
     queue: string;
+    postQueue: string;
     exchange: string;
     port: number;
   };
@@ -33,6 +35,9 @@ export interface NotifyConfig {
     user: string;
     password: string;
     from: string;
+  };
+  digest: {
+    intervalMs: number;
   };
 }
 
@@ -55,6 +60,7 @@ const validationSchema = Joi.object({
     port: Joi.number().port().default(DEFAULT_RABBIT_PORT),
     user: Joi.string().required(),
     queue: Joi.string().required(),
+    postQueue: Joi.string().required(),
     exchange: Joi.string().required(),
   }),
   mail: Joi.object({
@@ -63,6 +69,9 @@ const validationSchema = Joi.object({
     user: Joi.string().required(),
     password: Joi.string().required(),
     from: Joi.string().required(),
+  }),
+  digest: Joi.object({
+    intervalMs: Joi.number().integer().positive().required(),
   }),
 });
 
@@ -97,6 +106,7 @@ function getConfig(): NotifyConfig {
       ),
       user: process.env.RABBIT_USER ?? '',
       queue: process.env.RABBIT_QUEUE ?? '',
+      postQueue: process.env.RABBIT_POST_QUEUE ?? '',
       exchange: process.env.RABBIT_EXCHANGE ?? '',
     },
     mail: {
@@ -108,6 +118,13 @@ function getConfig(): NotifyConfig {
       user: process.env.MAIL_USER_NAME ?? '',
       password: process.env.MAIL_USER_PASSWORD ?? '',
       from: process.env.MAIL_FROM ?? '',
+    },
+    digest: {
+      intervalMs: parseInt(
+        process.env.DIGEST_INTERVAL_MS ??
+          DEFAULT_DIGEST_INTERVAL_MS.toString(),
+        10,
+      ),
     },
   };
 

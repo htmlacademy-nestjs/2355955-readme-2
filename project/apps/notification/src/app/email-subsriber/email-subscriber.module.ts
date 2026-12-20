@@ -16,10 +16,21 @@ import { MailModule } from '../mail/mail.module';
     MongooseModule.forFeature([
       { name: EmailSubscriberModel.name, schema: EmailSubscriberSchema },
     ]),
-    RabbitMQModule.forRootAsync(getRabbitMQOptions('application.rabbit')),
+    RabbitMQModule.forRootAsync(
+      getRabbitMQOptions('application.rabbit', {
+        name: 'email',
+        handlers: (config, optionSpace) => ({
+          emailSubscriber: {
+            exchange: config.get<string>(`${optionSpace}.exchange`) ?? '',
+            queue: config.get<string>(`${optionSpace}.queue`) ?? '',
+          },
+        }),
+      }),
+    ),
     MailModule,
   ],
   providers: [EmailSubscriberService, EmailSubscriberRepository],
   controllers: [EmailSubscriberController],
+  exports: [EmailSubscriberRepository],
 })
 export class EmailSubscriberModule {}
