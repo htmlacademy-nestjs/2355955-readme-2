@@ -15,6 +15,8 @@ import { fillDto } from '@project/helpers';
 import { UuidValidationPipe } from '@project/core-pipes';
 import { PostService } from './post.service';
 import { CreatePostDto } from './dto/create-post.dto';
+import { NotifyService } from './notification/notify.service';
+import { mapPostToNotification } from './notification/map-post-to-notification';
 import { PostQueryDto } from './dto/post-query.dto';
 import { PostSearchQueryDto } from './dto/post-search-query.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -30,7 +32,10 @@ import {
 @ApiExtraModels(...POST_SWAGGER_EXTRA_MODELS)
 @Controller('posts')
 export class PostController {
-  constructor(private readonly postService: PostService) {}
+  constructor(
+    private readonly postService: PostService,
+    private readonly notifyService: NotifyService,
+  ) {}
 
   @ApiBody({
     description:
@@ -45,6 +50,7 @@ export class PostController {
   @Post()
   public async create(@Body() dto: CreatePostDto) {
     const post = await this.postService.create(dto);
+    await this.notifyService.notifyNewPost(mapPostToNotification(post));
     return this.postService.toRdo(post);
   }
 
