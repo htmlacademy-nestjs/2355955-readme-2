@@ -148,6 +148,7 @@ export class PostController {
     @Body() body: { userId?: string },
   ) {
     const post = await this.postService.repost(id, body?.userId);
+    await this.notifyService.notifyNewPost(mapPostToNotification(post));
     return this.postService.toRdo(post);
   }
 
