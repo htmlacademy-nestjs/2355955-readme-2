@@ -68,6 +68,12 @@ export class SubscriptionRepository extends BasePostgresRepository<
     return this.createEntityFromDocument(mapPrismaSubscription(document));
   }
 
+  public async countByAuthorId(authorId: string): Promise<number> {
+    return this.prismaClient.subscription.count({
+      where: { authorId },
+    });
+  }
+
   public async findAuthorIdsBySubscriberId(
     subscriberId: string,
   ): Promise<string[]> {

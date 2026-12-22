@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PostController } from './post.controller';
+import { UserStatsController } from './user-stats.controller';
 import { PostService } from './post.service';
 import { PostRepository } from './post.repository';
 import { PrismaClientModule } from '@project/post-models';
@@ -16,7 +17,7 @@ import { NotifyModule } from './notification/notify.module';
     SubscriptionModule,
     NotifyModule,
   ],
-  controllers: [PostController],
+  controllers: [PostController, UserStatsController],
   providers: [PostService, PostRepository],
 })
 export class PostModule {}

@@ -36,4 +36,11 @@ export class UserRdo {
   })
   @Expose()
   public lastname!: string;
+
+  @ApiProperty({
+    description: 'User registration date',
+    example: '2026-07-19T10:00:00.000Z',
+  })
+  @Expose()
+  public createdAt!: string;
 }

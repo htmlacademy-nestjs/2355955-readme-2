@@ -8,7 +8,9 @@ import { PostController } from './post.controller';
 import { CommentController } from './comment.controller';
 import { LikeController } from './like.controller';
 import { SubscriptionController } from './subscription.controller';
+import { DigestController } from './digest.controller';
 import { UseridInterceptor } from './interceptors/userid.interceptor';
+import { AggregationService } from './aggregation.service';
 
 @Module({
   imports: [
@@ -23,7 +25,8 @@ import { UseridInterceptor } from './interceptors/userid.interceptor';
     CommentController,
     LikeController,
     SubscriptionController,
+    DigestController,
   ],
-  providers: [AppService, CheckAuthGuard, UseridInterceptor],
+  providers: [AppService, CheckAuthGuard, UseridInterceptor, AggregationService],
 })
 export class AppModule {}

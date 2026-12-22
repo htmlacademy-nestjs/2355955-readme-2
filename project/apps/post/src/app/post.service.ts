@@ -64,6 +64,10 @@ export class PostService {
     return post;
   }
 
+  public async countPublishedByUserId(userId: string): Promise<number> {
+    return this.postRepository.countPublishedByUserId(userId);
+  }
+
   public async getPosts(
     query: PostQueryDto,
   ): Promise<PaginationResult<PostEntity>> {

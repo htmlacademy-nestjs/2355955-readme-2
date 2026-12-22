@@ -90,6 +90,10 @@ export class AuthenticationService {
     return user;
   }
 
+  public async getUsers(ids: string[]) {
+    return this.userRepository.findByIds(ids);
+  }
+
   public async changePassword(
     userId: string,
     dto: ChangePasswordDto,
