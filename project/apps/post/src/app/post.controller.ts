@@ -76,7 +76,7 @@ export class PostController {
   })
   @Get('feed')
   public async feed(@Query() query: PostQueryDto) {
-    const result = await this.postService.getFeed(query);
+    const result = await this.postService.getFeed(query, query.userId);
 
     return fillDto(PostWithPaginationRdo, {
       ...result,
@@ -102,7 +102,7 @@ export class PostController {
   })
   @Get('drafts')
   public async drafts(@Query() query: PostQueryDto) {
-    const result = await this.postService.getDrafts(query);
+    const result = await this.postService.getDrafts(query, query.userId);
 
     return fillDto(PostWithPaginationRdo, {
       ...result,
@@ -143,8 +143,12 @@ export class PostController {
     description: 'Post already reposted',
   })
   @Post(':id/repost')
-  public async repost(@Param('id', UuidValidationPipe) id: string) {
-    const post = await this.postService.repost(id);
+  public async repost(
+    @Param('id', UuidValidationPipe) id: string,
+    @Body() body: { userId?: string },
+  ) {
+    const post = await this.postService.repost(id, body?.userId);
+    await this.notifyService.notifyNewPost(mapPostToNotification(post));
     return this.postService.toRdo(post);
   }
 

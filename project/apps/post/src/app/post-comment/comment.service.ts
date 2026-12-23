@@ -22,7 +22,7 @@ export class CommentService {
 
     const entity = new CommentEntity({
       postId,
-      userId: STUB_USER_ID,
+      userId: dto.userId ?? STUB_USER_ID,
       text: dto.text,
       createdAt: new Date(),
     });

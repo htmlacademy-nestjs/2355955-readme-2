@@ -5,6 +5,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -15,7 +16,7 @@ import { fillDto } from '@project/helpers';
 import { MongoIdValidationPipe } from '@project/core-pipes';
 import { LoginUserDto } from './dto/login-user.dto';
 import { LoggedUserRdo } from './rdo/logged-user.rdo';
-import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
@@ -103,6 +104,29 @@ export class AuthenticationController {
     return fillDto(LoggedUserRdo, { ...existUser.toPOJO(), ...tokens });
   }
 
+  @ApiQuery({
+    name: 'ids',
+    required: false,
+    isArray: true,
+    description: 'User IDs to fetch',
+    example: ['507f1f77bcf86cd799439011'],
+  })
+  @ApiResponse({
+    type: [UserRdo],
+    status: HttpStatus.OK,
+    description: 'Users found by IDs',
+  })
+  @Get('list')
+  public async list(@Query('ids') ids?: string | string[]) {
+    const users = await this.authenticationService.getUsers(
+      this.normalizeIds(ids),
+    );
+    return fillDto(
+      UserRdo,
+      users.map((user) => user.toPOJO()),
+    );
+  }
+
   @ApiBearerAuth('access-token')
   @ApiResponse({
     type: UserRdo,
@@ -118,5 +142,26 @@ export class AuthenticationController {
   public async show(@Param('id', MongoIdValidationPipe) id: string) {
     const existUser = await this.authenticationService.getUser(id);
     return fillDto(UserRdo, existUser.toPOJO());
+  }
+  @UseGuards(JwtAuthGuard)
+  @Post('check')
+  public async checkToken(@Req() { user }: { user: TokenPayload }) {
+    return user;
+  }
+
+  private normalizeIds(ids?: string | string[]): string[] {
+    if (!ids) {
+      return [];
+    }
+
+    const values = Array.isArray(ids) ? ids : [ids];
+    return [
+      ...new Set(
+        values
+          .flatMap((value) => value.split(','))
+          .map((value) => value.trim())
+          .filter(Boolean),
+      ),
+    ];
   }
 }

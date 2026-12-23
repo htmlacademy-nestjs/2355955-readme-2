@@ -64,6 +64,10 @@ export class PostService {
     return post;
   }
 
+  public async countPublishedByUserId(userId: string): Promise<number> {
+    return this.postRepository.countPublishedByUserId(userId);
+  }
+
   public async getPosts(
     query: PostQueryDto,
   ): Promise<PaginationResult<PostEntity>> {
@@ -75,9 +79,10 @@ export class PostService {
     // Пока заглушка; позже id из JWT после сборки с user-сервисом
     userId: string = STUB_USER_ID,
   ): Promise<PaginationResult<PostEntity>> {
+    const subscriberId = userId || STUB_USER_ID;
     const authorIds =
-      await this.subscriptionService.findAuthorIdsBySubscriberId(userId);
-    const feedUserIds = [...new Set([userId, ...authorIds])];
+      await this.subscriptionService.findAuthorIdsBySubscriberId(subscriberId);
+    const feedUserIds = [...new Set([subscriberId, ...authorIds])];
 
     return this.getPaginatedPosts(
       this.createListQuery(query, feedUserIds),
@@ -91,7 +96,7 @@ export class PostService {
     userId: string = STUB_USER_ID,
   ): Promise<PaginationResult<PostEntity>> {
     return this.getPaginatedPosts(
-      this.createListQuery(query, [userId], PostStatus.Draft),
+      this.createListQuery(query, [userId || STUB_USER_ID], PostStatus.Draft),
       query,
     );
   }
@@ -228,7 +233,7 @@ export class PostService {
   private createEntity(dto: CreatePostDto): PostEntity {
     const now = dayjs().toDate();
     const base = {
-      userId: STUB_USER_ID,
+      userId: dto.userId ?? STUB_USER_ID,
       status: PostStatus.Published,
       tags: normalizeTags(dto.tags),
       createdAt: now,

@@ -23,6 +23,9 @@ export class UserModel extends Document implements AuthUser {
   })
   public lastname!: string;
 
+  @Prop()
+  public avatarPath?: string;
+
   @Prop({
     required: true,
   })

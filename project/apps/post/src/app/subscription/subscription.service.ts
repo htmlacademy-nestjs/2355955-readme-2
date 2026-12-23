@@ -72,6 +72,10 @@ export class SubscriptionService {
     return this.subscriptionRepository.findAuthorIdsBySubscriberId(subscriberId);
   }
 
+  public async countSubscribers(authorId: string): Promise<number> {
+    return this.subscriptionRepository.countByAuthorId(authorId);
+  }
+
   public toRdo(subscription: SubscriptionEntity) {
     return fillDto(SubscriptionRdo, subscription.toPOJO());
   }

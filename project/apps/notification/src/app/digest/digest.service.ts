@@ -71,15 +71,29 @@ export class DigestService implements OnModuleInit {
         return { sent: false, posts: posts.length, subscribers: 0 };
       }
 
+      let failedCount = 0;
+
       for (const subscriber of subscribers) {
         try {
           await this.mailService.sendNewPostsDigest(subscriber, posts);
         } catch (error) {
+          failedCount += 1;
           this.logger.error(
             `Failed to send digest to ${subscriber.email}`,
             error instanceof Error ? error.stack : undefined,
           );
         }
+      }
+
+      if (failedCount > 0) {
+        this.logger.error(
+          `Digest was not marked as sent: ${failedCount} of ${subscribers.length} emails failed`,
+        );
+        return {
+          sent: false,
+          posts: posts.length,
+          subscribers: subscribers.length,
+        };
       }
 
       const postIds = posts
