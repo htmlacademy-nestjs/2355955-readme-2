@@ -9,7 +9,7 @@ import { SchedulerRegistry } from '@nestjs/schedule';
 import type { ConfigType } from '@nestjs/config';
 
 import { notifyConfig } from '@project/core-notification-config';
-import { EmailSubscriberRepository } from '../email-subsriber/email-subscriber.repository';
+import { EmailSubscriberRepository } from '../email-subscriber/email-subscriber.repository';
 import { NewsletterPostRepository } from '../new-post/newsletter-post.repository';
 import { MailService } from '../mail/mail.service';
 import { DIGEST_INTERVAL_NAME } from './digest.constant';
